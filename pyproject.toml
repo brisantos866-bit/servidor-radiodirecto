@@ -1,1 +1,25 @@
+[project]
+name = "radiodirecto"
+version = "0.1.0"
+description = "RadioDirecto PTT para Bodegas"
+requires-python = ">=3.9"
+dependencies = [
+    "flet",
+    "flet-audio",
+    "flet-audio-recorder",
+    "websockets",
+]
 
+[tool.flet]
+org = "com.miapp"
+product = "RadioDirecto"
+
+[tool.flet.android]
+min_sdk_version = 24
+target_sdk_version = 34
+
+[tool.flet.android.permission]
+"android.permission.RECORD_AUDIO" = true
+"android.permission.INTERNET" = true
+"android.permission.ACCESS_NETWORK_STATE" = true
+"android.permission.MODIFY_AUDIO_SETTINGS" = true
