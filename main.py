@@ -178,6 +178,10 @@ async def main(page: ft.Page):
         dialogo_directorio.open = True
         page.update()
 
+    def limpiar_chat(e=None):
+        historial_chat.controls.clear()
+        page.update()
+
     header_chat = ft.Container(
         content=ft.Row(
             [
@@ -186,6 +190,27 @@ async def main(page: ft.Page):
                     [txt_nombre_destino, txt_subtitulo_destino],
                     spacing=1,
                     expand=True,
+                ),
+                    ft.IconButton(
+                    icon=ft.Icons.PEOPLE_ALT_OUTLINED,
+                    icon_color=ft.Colors.WHITE,
+                    icon_size=22,
+                    tooltip="Buscar usuarios",
+                    on_click=abrir_directorio,
+                ),
+                ft.IconButton(
+                    icon=ft.Icons.DELETE_SWEEP_OUTLINED,
+                    icon_color=ft.Colors.WHITE,
+                    icon_size=22,
+                    tooltip="Limpiar mensajes",
+                    on_click=limpiar_chat,
+                ),
+                ft.IconButton(
+                    icon=ft.Icons.MORE_VERT,
+                    icon_color=ft.Colors.WHITE,
+                    icon_size=22,
+                    tooltip="Ajustes de perfil y red",
+                    on_click=alternar_config,
                 ),
                 ft.IconButton(
                     icon=ft.Icons.PEOPLE_ALT_OUTLINED,
@@ -213,7 +238,7 @@ async def main(page: ft.Page):
 
     def al_cambiar_modo(e):
         if selector_modo.value == "local":
-            input_direccion.label = "IP Local (ej. 192.168.0.4:8765)"
+            input_direccion.label = "IP Local (ej. 192.168.0.3:8765)"
         else:
             input_direccion.label = "URL Nube / Túnel (sin https://)"
         page.update()
@@ -232,7 +257,7 @@ async def main(page: ft.Page):
 
     input_direccion = ft.TextField(
         value=direccion_guardada,
-        label="IP Local (ej. 192.168.0.4:8765)" if modo_guardado == "local" else "URL Nube / Túnel (sin https://)",
+        label="IP Local (ej. 192.168.0.3:8765)" if modo_guardado == "local" else "URL Nube / Túnel (sin https://)",
         text_size=13,
         dense=True,
         border_radius=10,
@@ -314,33 +339,48 @@ async def main(page: ft.Page):
         padding=12,
         auto_scroll=True,
     )
+    def borrar_burbuja(fila_burbuja):
+        if fila_burbuja in historial_chat.controls:
+            historial_chat.controls.remove(fila_burbuja)
+            page.update()
 
     def agregar_burbuja(texto, es_propio=True):
         hora = datetime.now().strftime("%H:%M")
-        burbuja = ft.Row(
-            [
-                ft.Container(
-                    content=ft.Row(
-                        [
-                            ft.Icon(
-                                ft.Icons.MIC if es_propio else ft.Icons.VOLUME_UP,
-                                size=16,
-                                color="#00A884" if es_propio else "#53BDEB",
-                            ),
-                            ft.Text(texto, size=13, color=ft.Colors.WHITE),
-                            ft.Text(hora, size=10, color="#8696A0"),
-                        ],
-                        spacing=6,
-                        tight=True,
-                    ),
-                    bgcolor="#005C4B" if es_propio else "#1F2C34",
-                    padding=ft.Padding.symmetric(horizontal=12, vertical=8),
-                    border_radius=14,
-                )
-            ],
+        fila_burbuja = ft.Row(
             alignment=ft.MainAxisAlignment.END if es_propio else ft.MainAxisAlignment.START,
         )
-        historial_chat.controls.append(burbuja)
+        btn_eliminar = ft.IconButton(
+            icon=ft.Icons.CLOSE,
+            icon_size=14,
+            icon_color="#8696A0",
+            tooltip="Borrar mensaje",
+            padding=0,
+            width=20,
+            height=20,
+            on_click=lambda e: borrar_burbuja(fila_burbuja),
+        )
+        fila_burbuja.controls.append(
+            ft.Container(
+                content=ft.Row(
+                    [
+                        ft.Icon(
+                            ft.Icons.MIC if es_propio else ft.Icons.VOLUME_UP,
+                            size=16,
+                            color="#00A884" if es_propio else "#53BDEB",
+                        ),
+                        ft.Text(texto, size=13, color=ft.Colors.WHITE),
+                        ft.Text(hora, size=10, color="#8696A0"),
+                        btn_eliminar,
+                    ],
+                    spacing=6,
+                    tight=True,
+                ),
+                bgcolor="#005C4B" if es_propio else "#1F2C34",
+                padding=ft.Padding.symmetric(horizontal=10, vertical=6),
+                border_radius=14,
+            )
+        )
+        historial_chat.controls.append(fila_burbuja)
         if len(historial_chat.controls) > 40:
             historial_chat.controls.pop(0)
         page.update()
